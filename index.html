@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>¡Nos casamos!</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: white;
+      text-align: center;
+      padding: 20px;
+    }
+
+    h1 {
+      font-size: 2em;
+      margin-bottom: 20px;
+    }
+
+    #board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin: 0 auto 30px;
+      max-width: 320px;
+      border: 2px solid #ccc;
+      padding: 10px;
+    }
+
+    .slot {
+      aspect-ratio: 1 / 1;
+      border: 1px dashed #aaa;
+      background-color: #f9f9f9;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slot > .piece {
+      width: 100%;
+      height: 100%;
+    }
+
+    #pieces {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      max-width: 320px;
+      margin: 0 auto;
+    }
+
+    .piece {
+      aspect-ratio: 1 / 1;
+      width: 30%;
+      background-image: url('https://www.dropbox.com/scl/fi/vvws7bc6pl9k2n9qm621t/Invitaci-n-vertical-tipogr-fico-de-boda-texto-blanco-y-foto.png?rlkey=fgdvbried4k3in769i192uymn&st=dp0oizdd&raw=1');
+      background-size: 300px 400px;
+      border: 1px solid #ccc;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .piece:active {
+      cursor: grabbing;
+    }
+
+    .completed {
+      margin-top: 20px;
+      font-weight: bold;
+      color: green;
+    }
+
+    @media (max-width: 400px) {
+      .piece {
+        width: 28%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>¡Nos casamos!</h1>
+
+  <div id="board"></div>
+  <div id="pieces"></div>
+  <div id="status" class="completed"></div>
+
+  <script>
+    const board = document.getElementById("board");
+    const piecesContainer = document.getElementById("pieces");
+    const status = document.getElementById("status");
+
+    const totalPieces = 12;
+    const positions = [];
+
+    for (let i = 0; i < totalPieces; i++) {
+      const slot = document.createElement("div");
+      slot.className = "slot";
+      slot.dataset.index = i;
+      board.appendChild(slot);
+    }
+
+    for (let i = 0; i < totalPieces; i++) {
+      positions.push(i);
+    }
+
+    positions.sort(() => Math.random() - 0.5);
+
+    positions.forEach(i => {
+      const piece = document.createElement("div");
+      piece.className = "piece";
+      piece.dataset.index = i;
+      piece.style.backgroundPosition = `-${(i % 3) * 100}px -${Math.floor(i / 3) * 100}px`;
+      piecesContainer.appendChild(piece);
+    });
+
+    // ✅ Drag and Drop táctil optimizado para móviles
+    let draggedPiece = null;
+
+    document.querySelectorAll(".piece").forEach(piece => {
+      piece.addEventListener("touchstart", e => {
+        draggedPiece = piece;
+        piece.style.opacity = "0.6";
+      });
+
+      piece.addEventListener("touchend", e => {
+        piece.style.opacity = "1";
+      });
+    });
+
+    document.querySelectorAll(".slot").forEach(slot => {
+      slot.addEventListener("touchmove", e => {
+        e.preventDefault();
+      });
+
+      slot.addEventListener("touchend", e => {
+        if (!draggedPiece || slot.children.length > 0) return;
+
+        slot.appendChild(draggedPiece);
+        draggedPiece.style.width = "100%";
+        draggedPiece.style.height = "100%";
+        draggedPiece = null;
+        checkCompletion();
+      });
+    });
+
+    function checkCompletion() {
+      let correct = 0;
+      document.querySelectorAll(".slot").forEach((slot, i) => {
+        const piece = slot.firstChild;
+        if (piece && parseInt(piece.dataset.index) === i) {
+          correct++;
+        }
+      });
+
+      if (correct === totalPieces) {
+        status.textContent = "✅ ¡Puzle completado!";
+      } else {
+        status.textContent = "";
+      }
+    }
+  </script>
+</body>
+</html>
